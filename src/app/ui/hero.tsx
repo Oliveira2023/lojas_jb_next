@@ -4,12 +4,18 @@ import Image from "next/image";
 import Descriptions from "@components/descriptions";
 import right from "@public/chevron_right_FILL0_wght400_GRAD0_opsz24.svg";
 import left from "@public/chevron_left_FILL0_wght400_GRAD0_opsz24.svg";
-import banerLateral from "@public/pexels-a-darmel-h844.jpg"
 import { useEffect,useRef, useState } from "react";
-import { images } from "@utils/heroslide";
-import Categories from "@components/categories";
-import manageHight from "@utils/manageHight";
-import { clear } from "console";
+import Link from 'next/link';
+
+export interface heroBanner {
+    Id: number;
+    storeId: number;
+    title: string;
+    description: string;
+    image_url: string;
+    link_url: string;
+    expires_at: string;    
+}[]
 
 export default function Hero({local}: {local: string}) {
     const [activeImgIndex, setActiveImgIndex] = useState(0);
@@ -18,11 +24,28 @@ export default function Hero({local}: {local: string}) {
     const [isOpen, setIsOpen] = useState<boolean>(true);
     const intervalRef = useRef<NodeJS.Timeout | null>(null);
     const [isManualMode, setIsManualMode] = useState<boolean>(false);
+    const [banners, setImages] = useState<heroBanner[]>([]);
+
+    useEffect(() => {
+        const fetchImages = async () => {
+            try {
+                const response = await fetch(`/api/hero`);
+                if (!response.ok) {
+                    throw new Error('Erro ao buscar imagens do banner');
+                }
+                const data: heroBanner[] = await response.json();
+                setImages(data);
+            } catch (error) {
+                console.error('Erro ao buscar imagens do banner:', error);
+            }
+        };
+        void fetchImages();
+    },[]);
 
     const clickNext = () => {
         setIsManualMode(true);
         stopAutoPlay();
-        if (activeImgIndex < images.length - 1) {
+        if (activeImgIndex < banners.length - 1) {
             setActiveImgIndex(activeImgIndex + 1)
         }else {
             setActiveImgIndex(0)
@@ -34,14 +57,14 @@ export default function Hero({local}: {local: string}) {
         if (activeImgIndex > 0) {
             setActiveImgIndex(activeImgIndex - 1)
         }else {
-            setActiveImgIndex(images.length - 1)
+            setActiveImgIndex(banners.length - 1)
         }
     }
 
     const startAutoPlay = () => {
         if (intervalRef.current) clearInterval(intervalRef.current);
         intervalRef.current = setInterval(() => {
-            setActiveImgIndex((prevIndex) => (prevIndex < images.length - 1 ? prevIndex + 1 : 0));
+            setActiveImgIndex((prevIndex) => (prevIndex < banners.length - 1 ? prevIndex + 1 : 0));
         }, 2000);
     }
     const stopAutoPlay = () => {
@@ -74,21 +97,27 @@ export default function Hero({local}: {local: string}) {
                 
                 {/* div carrousel */}
                 <div className="w-full aspect-[1280/844] relative">
-                    {images.map((image, index) => (
-                        <div key={image.Id} className={`${
+                    {banners.map((banner, index) => (
+                        <div key={banner.Id} className={`${
                             index === activeImgIndex ? "block w-full": "hidden"} relative`}>
-                            <Image
-                            src={image.src}
-                            width={1280} height={844}
-                            alt={image.alt}
-                            priority={index === 0}
-                            unoptimized={image.src.startsWith('http')}
-                            placeholder = 'empty'
-                            style={{ objectFit: 'cover', width: '100%', height: '100%' }}
-                            />
+                            <Link href={banner.link_url || '/'} className="block">
+                                <Image
+                                src={
+                                    banner.image_url.includes('.private.blob.vercel-storage.com/')
+                                    ? `/api/avatar/view?pathname=${encodeURIComponent(banner.image_url)}`
+                                    : banner.image_url
+                                }
+                                width={1280} height={844}
+                                alt='Banner da loja não encontrado'
+                                priority={index === 0}
+                                unoptimized
+                                placeholder = 'empty'                                
+                                style={{ objectFit: 'cover', width: '100%', height: '100%' }}
+                                />
+                            </Link>
                             <div className="text-center text-white bg-black bg-opacity-50 p-2 w-full absolute bottom-0">
-                                <p>{images[activeImgIndex].title}</p>
-                                <p>{images[activeImgIndex].description}</p>
+                                <p>{banners[activeImgIndex].title}</p>
+                                <p>{banners[activeImgIndex].description}</p>
                             </div>
                         </div>
                     ))}
@@ -102,7 +131,7 @@ export default function Hero({local}: {local: string}) {
 
                     {/* dots (only this one block) */}
                     <div className="absolute bottom-[-10px] left-1/2 -translate-x-1/2 flex gap-2 z-10">
-                        {images.map((image, index) => (
+                        {banners.map((banner, index) => (
                             <div
                             key={index}
                             onClick={() => {

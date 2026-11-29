@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import {UpgradeButton} from "./upgradeButton";
 
 export default function Footer() {
     return (
@@ -34,7 +35,10 @@ export default function Footer() {
                         </Link>
                     </div>
                     <p className="text-center p-4">luciano96@yahoo.com.br</p>
-                    <p className="text-center">11 96359-1532</p>
+                    {/* <p className="text-center">11 96359-1532</p> */}
+                    <div className="flex justify-end p-4">
+                    <UpgradeButton />
+                    </div>
                 </div>
             </div>
         </>

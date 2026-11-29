@@ -24,7 +24,8 @@
       "@public/*": ["./public/*"],
       "@utils/*": ["./utils/*"],
       "@components/*": ["./components/*"],
-      "@pages/*": ["./pages/*"]
+      "@pages/*": ["./pages/*"],
+      "@lib/*": ["./lib/*"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "src/app/sendMail/page.tsx", "utils/mongoConnect.ts", "utils/fetchLojas.js", "utils/manipulaMongoTeste.js", "utils/mongoConfig.js", "src/app/config/envConfig.ts", "next.config.mjs"],
