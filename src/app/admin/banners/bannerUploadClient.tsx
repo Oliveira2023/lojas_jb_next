@@ -62,12 +62,20 @@ export function BannerUploadClient({
 
     console.log('Form Data:', { storeId, title, description, linkUrl, existingUrl, file });
 
-    try {
-      if (!Number.isInteger(storeId) || storeId <= 0 || !title) {
-        setError('Selecione uma loja e informe o título.');
-        return;
-      }
+    const hasDbInput = Boolean(
+      storeId > 0 || title || description || linkUrl || existingUrl
+    );
+    const canSaveToDb = storeId > 0 && title.length > 0;
 
+    if (!file && !hasDbInput) {
+      setError('Select a file or enter banner information.');
+      return;
+    }
+    if (hasDbInput && !canSaveToDb) {
+      setError('To save information, select a store and enter a title.');
+      return;
+    }
+    try {
       let finalImageUrl = existingUrl;
       if (file) {
         const params = new URLSearchParams({ filename: file.name, folder: 'banners' });
@@ -87,9 +95,11 @@ export function BannerUploadClient({
           throw new Error('O upload não retornou a URL da imagem.');
         }
           finalImageUrl = result.url;
+          handleClearFile();
       }
 
       // Grava no Neon (sem data de expiração; você ativa +7 dias em /admin/assinaturas)
+      if (canSaveToDb) {
       const result = await createHeroBanner({
         storeId,
         title,
@@ -98,11 +108,11 @@ export function BannerUploadClient({
         linkUrl,
       });
 
-      if (!result.success) {
-        setError(result.error || 'Erro ao enviar banner');
+      if (!result?.success) {
+        setError(result?.error || 'Erro ao enviar banner');
       } else {
-        form.reset();
-        handleClearFile();
+        form.reset();        
+      }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro inesperado.')
@@ -149,7 +159,6 @@ export function BannerUploadClient({
               <label className="block text-xs font-medium text-slate-700 mb-1">Loja *</label>
               <select
                 name="store_id"
-                required
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
               >
                 <option value="">Selecione a loja...</option>
@@ -168,7 +177,6 @@ export function BannerUploadClient({
               <input
                 type="text"
                 name="title"
-                required
                 placeholder="Ex: Ofertas de Fim de Semana"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />

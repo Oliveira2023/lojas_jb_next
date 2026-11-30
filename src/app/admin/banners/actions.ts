@@ -18,9 +18,7 @@ export interface CreateBannerInput {
 export async function createHeroBanner(data: CreateBannerInput) {
   await requireAdminAuth();
 
-  if (!data.storeId || !data.title?.trim()) {
-    return { success: false, error: 'Selecione a loja, informe o título.' };
-  }
+  if (data.storeId && data.title?.trim()) {
 
   try {
     // Insere sem expires_at (fica NULL = inativo até você liberar +7 dias em /admin/assinaturas)
@@ -43,6 +41,7 @@ export async function createHeroBanner(data: CreateBannerInput) {
   } catch (err) {
     console.error('Erro ao inserir banner no banco de dados:', err);
     return { success: false, error: 'Erro ao inserir banner no banco de dados.' };
+  }  
   }
 }
 
